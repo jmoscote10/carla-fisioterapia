@@ -64,10 +64,13 @@ service cloud.firestore {
       allow read, delete: if esCarla();
 
       // Solo Carla puede ACTUALIZAR, y únicamente el estado (y su fecha de cambio).
+      // Los datos que escribió el visitante (nombre, teléfono, mensaje…) quedan
+      // intactos: así el registro de lo que pidió el paciente no se altera.
       allow update: if esCarla()
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['estado', 'actualizadoEn'])
-          && request.resource.data.estado in ['pendiente', 'confirmada', 'atendida', 'cancelada'];
+          && request.resource.data.estado in ['pendiente', 'confirmada', 'atendida', 'cancelada']
+          && request.resource.data.actualizadoEn == request.time;   // hora del servidor, no del celular
     }
   }
 }
