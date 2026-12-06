@@ -329,6 +329,14 @@
             <p class="field-error" id="err-mensaje"></p>
           </div>
 
+          <!-- Documentos (órdenes médicas, exámenes, hoja de vida): se envían por
+               WhatsApp. Así la página NO guarda datos sensibles de salud. -->
+          <div class="doc-hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+            <p>¿Tienes una orden médica, exámenes u otro documento? Después de enviar el formulario
+              podrás compartirlo directamente por <strong>WhatsApp</strong>.</p>
+          </div>
+
           <!-- HONEYPOT anti-spam: una persona no ve este campo, pero muchos bots
                rellenan todos los inputs. Si llega con texto, descartamos el envío. -->
           <div class="hp" aria-hidden="true">

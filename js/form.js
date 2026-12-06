@@ -233,6 +233,34 @@ function mostrarEstado(tipo, texto) {
   statusBox.textContent = texto;
 }
 
+// WhatsApp de Carla (mismo número del botón flotante).
+const WHATSAPP_CARLA = '573242505271';
+
+/**
+ * Tras un envío exitoso, agrega un botón para mandar documentos por WhatsApp
+ * con un mensaje ya escrito. Creamos los elementos con createElement (y no
+ * con innerHTML) para que el nombre que escribió la persona nunca se
+ * interprete como HTML (evita inyección de código / XSS).
+ */
+function agregarBotonDocumentos(datos) {
+  const texto = datos.tipo === 'cita'
+    ? `Hola Carla, soy ${datos.nombre}. Acabo de solicitar una cita desde tu página web y te comparto mis documentos (orden médica / exámenes).`
+    : `Hola Carla, soy ${datos.nombre}. Acabo de enviarte una propuesta laboral desde tu página web y te comparto la información.`;
+
+  const enlace = document.createElement('a');
+  enlace.className = 'btn btn-whatsapp';
+  enlace.href = `https://wa.me/${WHATSAPP_CARLA}?text=${encodeURIComponent(texto)}`;
+  enlace.target = '_blank';
+  enlace.rel = 'noopener';
+  enlace.textContent = 'Enviar documentos por WhatsApp';
+
+  const parrafo = document.createElement('p');
+  parrafo.className = 'form-status-extra';
+  parrafo.textContent = '¿Tienes una orden médica, exámenes u otro documento? Envíalo aquí:';
+
+  statusBox.append(parrafo, enlace);
+}
+
 // ---------- Interacción ----------
 
 // Mostrar/ocultar los campos que solo aplican a citas.
@@ -307,6 +335,7 @@ form.addEventListener('submit', async (ev) => {
     mostrarEstado('ok', datos.tipo === 'cita'
       ? `¡Gracias, ${primerNombre}! Recibí tu solicitud de cita. Te contactaré pronto para confirmarla.`
       : `¡Gracias, ${primerNombre}! Recibí tu propuesta. Te responderé lo antes posible.`);
+    agregarBotonDocumentos(datos);
     form.reset();
     actualizarTipo();
     contador.textContent = '0';

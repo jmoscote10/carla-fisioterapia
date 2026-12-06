@@ -478,6 +478,36 @@ a:hover { color: var(--teal-darker); }
 .check { display: flex; gap: .65rem; align-items: flex-start; font-size: .95rem; cursor: pointer; }
 .check input { width: 20px; height: 20px; margin-top: .2rem; flex-shrink: 0; accent-color: var(--teal-dark); }
 
+/* Aviso para enviar documentos por WhatsApp */
+.doc-hint {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  margin: 0 0 1.25rem;
+  padding: .9rem 1rem;
+  background: var(--teal-soft);
+  border-radius: 8px;
+  font-size: .92rem;
+}
+.doc-hint p { margin: 0; }
+.doc-hint svg {
+  width: 24px; height: 24px; flex-shrink: 0;
+  fill: none; stroke: var(--teal-dark); stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.form-status-extra { margin: .6rem 0 0; font-weight: 400; }
+
+/* Botón de WhatsApp dentro del mensaje de éxito */
+.btn-whatsapp {
+  display: inline-block;
+  margin-top: .75rem;
+  background: #17733F;
+  border-color: #17733F;
+  font-size: .85rem;
+}
+.btn-whatsapp:hover { background: #125C32; border-color: #125C32; }
+
 /* Honeypot: fuera de la pantalla (no display:none, que algunos bots detectan) */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
