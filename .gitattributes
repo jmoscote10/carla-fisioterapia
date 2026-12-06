@@ -1,0 +1,5 @@
+# Guardar los archivos de texto con fin de línea LF en el repo (evita avisos CRLF en Windows)
+* text=auto eol=lf
+*.jpeg binary
+*.jpg binary
+*.png binary

@@ -1,0 +1,22 @@
+# ── Datos personales: NUNCA subir al repositorio ──
+# La hoja de vida en PDF incluye cédula, RUT, dirección y teléfonos de referencias.
+*.pdf
+
+# ── Firebase CLI ──
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# ── Node (por si algún día instalamos herramientas) ──
+node_modules/
+
+# ── Variables de entorno / secretos (no deberíamos tener, pero por seguridad) ──
+.env
+.env.*
+
+# ── Sistema operativo y editor ──
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
