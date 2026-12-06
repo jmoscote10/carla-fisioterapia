@@ -35,7 +35,7 @@ const lightboxCaption = lightbox.querySelector('.lightbox-caption');
 document.querySelectorAll('.gallery-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const img = btn.querySelector('img');
-    lightboxImg.src = img.src;
+    lightboxImg.src = img.dataset.full || img.src; // la foto grande solo se descarga al ampliar
     lightboxImg.alt = img.alt;
     lightboxCaption.textContent = btn.closest('figure').querySelector('figcaption').textContent;
     lightbox.showModal(); // modal: bloquea el fondo y Esc lo cierra

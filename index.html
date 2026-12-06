@@ -74,7 +74,7 @@
         <div class="hero-photo">
           <img src="assets/carla-perfil.jpeg"
                alt="Retrato de Carla Moscote Carrillo sonriendo, con bata blanca de fisioterapeuta"
-               width="720" height="994">
+               width="720" height="994" fetchpriority="high">
         </div>
       </div>
     </section>
@@ -224,14 +224,14 @@
           <figure>
             <!-- El <button> hace que la foto se pueda ampliar también con el teclado -->
             <button class="gallery-btn" type="button" aria-label="Ampliar foto: electroterapia en casa del paciente">
-              <img src="assets/terapia-1.jpeg" width="1498" height="1124" loading="lazy"
+              <img src="assets/terapia-1-800.jpeg" data-full="assets/terapia-1.jpeg" width="800" height="600" loading="lazy"
                    alt="Carla aplica electroterapia en la pierna de un paciente adulto mayor, sentado en su casa">
             </button>
             <figcaption>Electroterapia y movilización en casa del paciente.</figcaption>
           </figure>
           <figure>
             <button class="gallery-btn" type="button" aria-label="Ampliar foto: movilidad y fortalecimiento de miembros inferiores">
-              <img src="assets/terapia-2.jpeg" width="1600" height="1200" loading="lazy"
+              <img src="assets/terapia-2-800.jpeg" data-full="assets/terapia-2.jpeg" width="800" height="600" loading="lazy"
                    alt="Carla guía a una paciente adulta mayor en un ejercicio de movilidad y fortalecimiento de miembros inferiores con rodillo de espuma">
             </button>
             <figcaption>Movilidad y fortalecimiento de miembros inferiores.</figcaption>
@@ -401,7 +401,7 @@
     <form method="dialog">
       <button class="lightbox-close" aria-label="Cerrar foto ampliada">×</button>
     </form>
-    <img src="" alt="">
+    <img alt="">
     <p class="lightbox-caption"></p>
   </dialog>
 
