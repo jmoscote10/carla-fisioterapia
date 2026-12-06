@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// ============================================================================
+// Reglas de seguridad de Cloud Firestore — Carla Moscote Carrillo
+//
+// Estas reglas se ejecutan en los SERVIDORES de Google, no en el navegador.
+// Son la única protección real: aunque alguien modifique el JavaScript de la
+// página o llame a Firebase directamente, no puede saltárselas.
+//
+// Publicar cambios:   firebase deploy --only firestore:rules
+// Todo lo que no esté permitido de forma explícita aquí queda DENEGADO.
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ¿La petición viene de la cuenta de Carla (sesión iniciada en el panel)?
+    // El UID identifica a la cuenta; no es secreto, pero solo quien conoce
+    // su contraseña puede iniciar sesión como ella.
+    function esCarla() {
+      return request.auth != null
+          && request.auth.uid == 'kTO8E7njtJMFoqruT8aJMGisXp52';
+    }
+
+    // Texto con longitud entre min y max caracteres.
+    function texto(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // Valida una solicitud NUEVA enviada desde el formulario público.
+    // Repite los límites de js/form.js (LIMITES), pero aquí no se pueden saltar.
+    function solicitudValida(d) {
+      let campos = ['tipo', 'nombre', 'telefono', 'correo', 'servicio', 'modalidad',
+                    'fecha', 'hora', 'mensaje', 'aceptaTratamiento', 'politicaVersion',
+                    'estado', 'creadoEn'];
+      return d.keys().hasAll(campos) && d.keys().hasOnly(campos)   // ni más ni menos campos
+          && d.tipo in ['cita', 'propuesta']
+          && texto(d.nombre, 3, 80)
+          && texto(d.telefono, 7, 20)
+          && texto(d.correo, 6, 120)
+          && d.correo.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$')
+          && d.servicio in ['', 'Rehabilitación física', 'Fisioterapia deportiva',
+                            'Atención domiciliaria', 'Planes de ejercicio personalizados',
+                            'Promoción y prevención', 'Otro / no estoy seguro']
+          && d.modalidad in ['', 'consultorio', 'domicilio']
+          && (d.fecha == '' || d.fecha.matches('^\\d{4}-\\d{2}-\\d{2}$'))
+          && (d.hora == '' || d.hora.matches('^\\d{2}:\\d{2}$'))
+          && texto(d.mensaje, 0, 1000)
+          && d.aceptaTratamiento == true                 // Ley 1581: autorización obligatoria
+          && texto(d.politicaVersion, 1, 20)
+          && d.estado == 'pendiente'                     // nadie puede crearla ya "confirmada"
+          && d.creadoEn == request.time                  // la fecha la pone el servidor, no el visitante
+          // Una cita necesita servicio, modalidad y fecha; una propuesta, un mensaje.
+          && (d.tipo == 'cita'
+                ? (d.servicio != '' && d.modalidad != '' && d.fecha != '')
+                : d.mensaje.size() >= 10);
+    }
+
+    match /solicitudes/{solicitudId} {
+      // Cualquier visitante (sin login) puede CREAR, solo si los datos son válidos.
+      allow create: if solicitudValida(request.resource.data);
+
+      // Solo Carla puede LEER y BORRAR.
+      allow read, delete: if esCarla();
+
+      // Solo Carla puede ACTUALIZAR, y únicamente el estado (y su fecha de cambio).
+      allow update: if esCarla()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['estado', 'actualizadoEn'])
+          && request.resource.data.estado in ['pendiente', 'confirmada', 'atendida', 'cancelada'];
+    }
+  }
+}

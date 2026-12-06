@@ -1,13 +1,61 @@
 // form.js — formulario de solicitud (citas y propuestas laborales).
 //
-// FASE 2 (ahora): validación en el navegador + anti-spam.
-// FASE 3: guardar en Firestore.   FASE 4: enviar el correo con EmailJS.
+// Flujo al enviar:  validar → guardar en Firestore → (fase 4) correo EmailJS → mensaje.
 //
 // Importante: la validación del navegador es para AYUDAR a la persona
 // (mensajes claros al instante). NO es seguridad: cualquiera puede saltársela
 // enviando datos directamente a Firebase. La seguridad real estará en las
 // reglas de Firestore (fase 6), que repetirán estos mismos límites.
 
+// ---------- Firebase / Firestore ----------
+// Importamos solo las funciones que usamos (el SDK v9+ es "modular": así el
+// navegador descarga menos código). La versión debe ser la misma que en firebase-config.js.
+import { app } from './firebase-config.js';
+import {
+  getFirestore, collection, addDoc, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const db = getFirestore(app);
+
+// Versión de la política de privacidad que la persona aceptó (prueba de la
+// autorización, Ley 1581). Si cambias privacidad.html, actualiza este valor.
+const POLITICA_VERSION = '2026-12';
+
+// Si Firestore no responde en este tiempo (sin internet, por ejemplo),
+// mostramos un error en lugar de dejar el botón "Enviando…" para siempre.
+const TIMEOUT_MS = 15000;
+
+/**
+ * Guarda la solicitud en la colección "solicitudes".
+ * addDoc crea un documento con un ID aleatorio y devuelve su referencia.
+ * Los campos deben coincidir EXACTAMENTE con los que permite firestore.rules.
+ */
+async function guardarSolicitud(datos) {
+  const documento = {
+    tipo: datos.tipo,
+    nombre: datos.nombre,
+    telefono: datos.telefono,
+    correo: datos.correo,
+    servicio: datos.servicio,
+    modalidad: datos.modalidad,
+    fecha: datos.fecha,
+    hora: datos.hora,
+    mensaje: datos.mensaje,
+    aceptaTratamiento: datos.acepta,
+    politicaVersion: POLITICA_VERSION,
+    estado: 'pendiente',
+    // serverTimestamp(): la fecha la pone el SERVIDOR de Google al guardar,
+    // no el reloj del visitante (que podría estar mal o ser manipulado).
+    creadoEn: serverTimestamp()
+  };
+
+  const tiempoAgotado = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS));
+
+  return Promise.race([addDoc(collection(db, 'solicitudes'), documento), tiempoAgotado]);
+}
+
+// ---------- Formulario ----------
 const form = document.getElementById('form-solicitud');
 const statusBox = document.getElementById('form-status');
 const submitBtn = form.querySelector('[type="submit"]');
@@ -169,12 +217,34 @@ form.addEventListener('submit', async (ev) => {
   }
 
   submitBtn.disabled = true;
+  const textoBoton = submitBtn.textContent;
+  submitBtn.textContent = 'Enviando…';
+  mostrarEstado('info', 'Enviando tu solicitud…');
+
   try {
-    // ── FASE 3: aquí guardaremos `datos` en Firestore ──
-    // ── FASE 4: y aquí enviaremos el correo con EmailJS ──
-    console.table(datos);
-    mostrarEstado('info', 'El formulario es válido ✔. (En la fase 3 se guardará en la base de datos.)');
+    // 1) Guardar en Firestore (lo más importante: si esto falla, avisamos).
+    const ref = await guardarSolicitud(datos);
+    console.info('Solicitud guardada con ID:', ref.id);
+
+    // 2) FASE 4: aquí enviaremos el correo con EmailJS. Si el correo falla,
+    //    la solicitud YA quedó guardada, así que igual mostraremos éxito.
+
+    const primerNombre = datos.nombre.split(' ')[0];
+    mostrarEstado('ok', datos.tipo === 'cita'
+      ? `¡Gracias, ${primerNombre}! Recibí tu solicitud de cita. Te contactaré pronto para confirmarla.`
+      : `¡Gracias, ${primerNombre}! Recibí tu propuesta. Te responderé lo antes posible.`);
+    form.reset();
+    actualizarTipo();
+    contador.textContent = '0';
+  } catch (error) {
+    // Errores típicos: 'permission-denied' (las reglas rechazaron los datos),
+    // 'unavailable' o nuestro 'timeout' (sin conexión).
+    console.error('Error al guardar la solicitud:', error.code || error.message, error);
+    mostrarEstado('error',
+      'No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo, ' +
+      'o escríbeme directamente por WhatsApp.');
   } finally {
     submitBtn.disabled = false;
+    submitBtn.textContent = textoBoton;
   }
 });
