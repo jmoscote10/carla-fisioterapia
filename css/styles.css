@@ -369,14 +369,162 @@ a:hover { color: var(--teal-darker); }
 .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .gallery figcaption { padding: .75rem 1rem; font-size: .9rem; color: var(--text-muted); }
 
-/* ---------- 12. Agendar (provisional) ---------- */
-.placeholder {
-  padding: 2rem;
-  text-align: center;
-  color: var(--text-muted);
-  border: 2px dashed var(--border);
-  border-radius: var(--radius);
+.gallery-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
 }
+.gallery-btn img { transition: transform .3s; }
+.gallery-btn:hover img { transform: scale(1.03); }
+
+/* Visor de fotos ampliadas */
+.lightbox {
+  max-width: min(96vw, 1100px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: visible;
+}
+.lightbox::backdrop { background: rgba(20, 24, 26, .85); }
+.lightbox img { max-height: 80vh; width: auto; margin: 0 auto; border-radius: var(--radius) var(--radius) 0 0; }
+.lightbox-caption { margin: 0; padding: .75rem 1rem; color: var(--text-muted); font-size: .95rem; }
+.lightbox-close {
+  position: absolute;
+  top: -14px; right: -14px;
+  width: 40px; height: 40px;
+  font-size: 1.6rem; line-height: 1;
+  color: #fff;
+  background: var(--teal-dark);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.lightbox-close:hover { background: var(--teal-darker); }
+
+/* ---------- 12. Formulario de solicitud ---------- */
+/* El atributo hidden debe ganar aunque el elemento tenga display: grid/flex */
+[hidden] { display: none !important; }
+
+.form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.form-grid { display: grid; gap: 0 1.25rem; }
+
+.field { margin: 0 0 1.25rem; padding: 0; border: 0; min-width: 0; }
+.field > label,
+.field legend {
+  display: block;
+  margin-bottom: .35rem;
+  padding: 0;
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+.field input[type="text"],
+.field input[type="tel"],
+.field input[type="email"],
+.field input[type="date"],
+.field input[type="time"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: .7rem .85rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid #8A9194;   /* borde con contraste ≥ 3:1 (requisito AA para controles) */
+  border-radius: 8px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field textarea { resize: vertical; min-height: 120px; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 3px rgba(42, 140, 156, .25);
+}
+.field [aria-invalid="true"] { border-color: #B3261E; }
+
+.field-help { margin: .25rem 0 0; font-size: .85rem; color: var(--text-muted); }
+.field-error { margin: .25rem 0 0; font-size: .875rem; color: #B3261E; }
+.field-error:empty { display: none; }
+
+/* Opciones tipo "píldora" para los radio buttons */
+.choices { display: flex; flex-wrap: wrap; gap: .6rem; }
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  border: 1px solid #8A9194;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: .95rem;
+  transition: border-color .2s, background-color .2s;
+}
+.choice input { accent-color: var(--teal-dark); margin: 0; }
+.choice:has(input:checked) { border-color: var(--teal-dark); background: var(--teal-soft); font-weight: 600; }
+.choice:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+.check { display: flex; gap: .65rem; align-items: flex-start; font-size: .95rem; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin-top: .2rem; flex-shrink: 0; accent-color: var(--teal-dark); }
+
+/* Honeypot: fuera de la pantalla (no display:none, que algunos bots detectan) */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.btn-submit { width: 100%; }
+.btn:disabled { opacity: .6; cursor: wait; }
+
+.form-status {
+  margin-top: 1rem;
+  padding: .9rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  border-left: 4px solid;
+}
+.form-status.is-ok    { background: #E7F4EC; color: #1E5631; border-color: #2E7D4F; }
+.form-status.is-error { background: #FBEAEA; color: #8C1D18; border-color: #B3261E; }
+.form-status.is-info  { background: var(--teal-soft); color: var(--teal-darker); border-color: var(--teal); }
+
+/* ---------- Botón flotante de WhatsApp ---------- */
+.whatsapp-float {
+  position: fixed;
+  right: 1rem; bottom: 1rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .8rem;
+  color: #fff;
+  background: #17733F;   /* verde WhatsApp oscurecido: contraste 5,9:1 con el texto blanco (AA) */
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
+  text-decoration: none;
+  font-weight: 600;
+}
+.whatsapp-float:hover { background: #125C32; color: #fff; }
+.whatsapp-float svg {
+  width: 28px; height: 28px;
+  fill: none; stroke: #fff; stroke-width: 1.8; stroke-linejoin: round;
+}
+.whatsapp-float svg .fill { fill: #fff; stroke: none; }
+.whatsapp-float span { display: none; }   /* en móvil, solo el ícono */
+
+/* ---------- Página de política de privacidad ---------- */
+.legal { padding: 3rem 0 4rem; }
+.legal h1 { font-size: 1.6rem; text-transform: uppercase; letter-spacing: .12em; }
+.legal h2 { font-size: 1.1rem; margin-top: 2rem; text-transform: uppercase; letter-spacing: .08em; }
+.legal .updated { color: var(--text-muted); font-size: .9rem; }
+.legal-back { display: inline-block; margin-bottom: 1.5rem; }
 
 /* ---------- 13. Contacto ---------- */
 .contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
@@ -400,7 +548,7 @@ a:hover { color: var(--teal-darker); }
 
 /* ---------- 14. Pie de página ---------- */
 .site-footer {
-  padding: 2rem 0;
+  padding: 2rem 0 5.5rem;   /* espacio extra abajo para que el botón de WhatsApp no tape el texto */
   background: var(--text);
   color: #E3E6E7;
   font-size: .9rem;
@@ -420,6 +568,13 @@ a:hover { color: var(--teal-darker); }
   .skills { grid-template-columns: repeat(2, 1fr); }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .contact-list { grid-template-columns: repeat(2, 1fr); }
+
+  .form { padding: 2rem; }
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
+  .btn-submit { width: auto; }
+
+  .whatsapp-float { right: 1.5rem; bottom: 1.5rem; padding: .7rem 1.2rem .7rem .9rem; }
+  .whatsapp-float span { display: inline; }
 
   .footer-inner { flex-direction: row; justify-content: space-between; text-align: left; }
 }

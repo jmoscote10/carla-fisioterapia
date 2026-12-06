@@ -27,5 +27,25 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') setMenu(false);
 });
 
+// ---------- Galería: ampliar fotos en un <dialog> ----------
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = lightbox.querySelector('img');
+const lightboxCaption = lightbox.querySelector('.lightbox-caption');
+
+document.querySelectorAll('.gallery-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const img = btn.querySelector('img');
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    lightboxCaption.textContent = btn.closest('figure').querySelector('figcaption').textContent;
+    lightbox.showModal(); // modal: bloquea el fondo y Esc lo cierra
+  });
+});
+
+// Clic fuera de la foto (en el fondo oscuro) también cierra.
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) lightbox.close();
+});
+
 // Año actual en el pie de página (así no hay que editarlo cada enero).
 document.getElementById('anio').textContent = new Date().getFullYear();

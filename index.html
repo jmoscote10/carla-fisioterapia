@@ -6,6 +6,16 @@
   <title>Carla Moscote Carrillo | Fisioterapeuta</title>
   <meta name="description" content="Carla del Carmen Moscote Carrillo, fisioterapeuta. Rehabilitación física, fisioterapia deportiva, atención domiciliaria y planes de ejercicio personalizados. Agenda tu cita.">
 
+  <!-- Open Graph: cómo se ve el enlace al compartirlo en WhatsApp, Facebook, LinkedIn… -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Carla Moscote Carrillo | Fisioterapeuta">
+  <meta property="og:description" content="Rehabilitación física, fisioterapia deportiva y atención domiciliaria. Agenda tu cita.">
+  <meta property="og:image" content="https://jmoscote10.github.io/carla-fisioterapia/assets/carla-perfil.jpeg">
+  <meta property="og:url" content="https://jmoscote10.github.io/carla-fisioterapia/">
+  <meta property="og:locale" content="es_CO">
+  <meta name="theme-color" content="#23737F">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
   <!-- Google Fonts: preconnect acelera la descarga de las fuentes -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,28 +218,136 @@
     <section class="section section-alt" id="galeria" aria-labelledby="titulo-galeria">
       <div class="container">
         <h2 class="section-title" id="titulo-galeria">En acción</h2>
-        <p class="section-intro">Terapia domiciliaria: llevar la rehabilitación hasta el hogar del paciente.</p>
+        <p class="section-intro">Terapia domiciliaria: llevar la rehabilitación hasta el hogar del paciente.
+          Los rostros de los pacientes están difuminados para proteger su privacidad.</p>
         <div class="gallery">
           <figure>
-            <img src="assets/terapia-1.jpeg" width="1498" height="1124" loading="lazy"
-                 alt="Carla aplica electroterapia en la pierna de un paciente adulto mayor, sentado en su casa">
+            <!-- El <button> hace que la foto se pueda ampliar también con el teclado -->
+            <button class="gallery-btn" type="button" aria-label="Ampliar foto: electroterapia en casa del paciente">
+              <img src="assets/terapia-1.jpeg" width="1498" height="1124" loading="lazy"
+                   alt="Carla aplica electroterapia en la pierna de un paciente adulto mayor, sentado en su casa">
+            </button>
             <figcaption>Electroterapia y movilización en casa del paciente.</figcaption>
           </figure>
           <figure>
-            <img src="assets/terapia-2.jpeg" width="1600" height="1200" loading="lazy"
-                 alt="Carla guía a una paciente adulta mayor en un ejercicio con rodillo de espuma en los pies">
+            <button class="gallery-btn" type="button" aria-label="Ampliar foto: ejercicio con rodillo de espuma">
+              <img src="assets/terapia-2.jpeg" width="1600" height="1200" loading="lazy"
+                   alt="Carla guía a una paciente adulta mayor en un ejercicio con rodillo de espuma en los pies">
+            </button>
             <figcaption>Ejercicio con rodillo para movilidad de pies y tobillos.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <!-- ═════════════ AGENDAR (el formulario llega en la fase 2) ═════════════ -->
+    <!-- ═════════════ AGENDAR: formulario de solicitud ═════════════ -->
     <section class="section" id="agendar" aria-labelledby="titulo-agendar">
       <div class="container narrow">
         <h2 class="section-title" id="titulo-agendar">Agenda tu cita</h2>
-        <p class="section-intro">Solicita una cita de fisioterapia o envíame una propuesta laboral.</p>
-        <div class="placeholder">Aquí irá el formulario de solicitud (fase 2).</div>
+        <p class="section-intro">Solicita una cita de fisioterapia o envíame una propuesta laboral.
+          Te responderé lo antes posible. Los campos con <span aria-hidden="true">*</span><span class="visually-hidden">asterisco</span> son obligatorios.</p>
+
+        <!-- novalidate: desactiva los mensajes nativos del navegador para mostrar
+             los nuestros (en español y con el mismo estilo). Igual validamos en form.js. -->
+        <form id="form-solicitud" class="form" novalidate>
+
+          <fieldset class="field">
+            <legend>Tipo de solicitud *</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="tipo" value="cita" checked> Cita de fisioterapia</label>
+              <label class="choice"><input type="radio" name="tipo" value="propuesta"> Propuesta laboral</label>
+            </div>
+          </fieldset>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="nombre">Nombre completo *</label>
+              <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required aria-describedby="err-nombre">
+              <p class="field-error" id="err-nombre"></p>
+            </div>
+
+            <div class="field">
+              <label for="telefono">Teléfono / WhatsApp *</label>
+              <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20"
+                     placeholder="300 123 4567" required aria-describedby="err-telefono">
+              <p class="field-error" id="err-telefono"></p>
+            </div>
+
+            <div class="field">
+              <label for="correo">Correo electrónico *</label>
+              <input id="correo" name="correo" type="email" autocomplete="email" maxlength="120" required aria-describedby="err-correo">
+              <p class="field-error" id="err-correo"></p>
+            </div>
+
+            <!-- data-solo-cita: estos campos se ocultan si eligen "Propuesta laboral" -->
+            <div class="field" data-solo-cita>
+              <label for="servicio">Servicio de interés *</label>
+              <select id="servicio" name="servicio" required aria-describedby="err-servicio">
+                <option value="">Selecciona un servicio</option>
+                <option>Rehabilitación física</option>
+                <option>Fisioterapia deportiva</option>
+                <option>Atención domiciliaria</option>
+                <option>Planes de ejercicio personalizados</option>
+                <option>Promoción y prevención</option>
+                <option>Otro / no estoy seguro</option>
+              </select>
+              <p class="field-error" id="err-servicio"></p>
+            </div>
+          </div>
+
+          <fieldset class="field" data-solo-cita aria-describedby="err-modalidad">
+            <legend>Modalidad *</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="modalidad" value="consultorio"> Consultorio</label>
+              <label class="choice"><input type="radio" name="modalidad" value="domicilio"> A domicilio</label>
+            </div>
+            <p class="field-error" id="err-modalidad"></p>
+          </fieldset>
+
+          <div class="form-grid" data-solo-cita>
+            <div class="field">
+              <label for="fecha">Fecha preferida *</label>
+              <input id="fecha" name="fecha" type="date" required aria-describedby="err-fecha">
+              <p class="field-error" id="err-fecha"></p>
+            </div>
+            <div class="field">
+              <label for="hora">Hora preferida</label>
+              <input id="hora" name="hora" type="time" min="06:00" max="20:00" step="900" aria-describedby="err-hora">
+              <p class="field-error" id="err-hora"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="mensaje" id="label-mensaje">Mensaje</label>
+            <textarea id="mensaje" name="mensaje" rows="5" maxlength="1000"
+                      placeholder="Cuéntame brevemente tu caso o tu propuesta"
+                      aria-describedby="ayuda-mensaje err-mensaje"></textarea>
+            <p class="field-help" id="ayuda-mensaje"><span id="contador-mensaje">0</span>/1000 caracteres</p>
+            <p class="field-error" id="err-mensaje"></p>
+          </div>
+
+          <!-- HONEYPOT anti-spam: una persona no ve este campo, pero muchos bots
+               rellenan todos los inputs. Si llega con texto, descartamos el envío. -->
+          <div class="hp" aria-hidden="true">
+            <label for="sitio_web">No llenes este campo</label>
+            <input id="sitio_web" name="sitio_web" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label class="check">
+              <input type="checkbox" id="acepta" name="acepta" required aria-describedby="err-acepta">
+              <span>Autorizo el tratamiento de mis datos personales según la
+                <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>
+                (Ley 1581 de 2012). *</span>
+            </label>
+            <p class="field-error" id="err-acepta"></p>
+          </div>
+
+          <button class="btn btn-submit" type="submit">Enviar solicitud</button>
+
+          <!-- aria-live: el lector de pantalla anuncia el resultado del envío -->
+          <div class="form-status" id="form-status" role="status" aria-live="polite" hidden></div>
+        </form>
       </div>
     </section>
 
@@ -259,6 +377,24 @@
     </div>
   </footer>
 
+  <!-- Botón flotante de WhatsApp (el texto del mensaje va codificado en la URL) -->
+  <a class="whatsapp-float"
+     href="https://wa.me/573242505271?text=Hola%20Carla%2C%20quisiera%20informaci%C3%B3n%20sobre%20una%20cita%20de%20fisioterapia."
+     target="_blank" rel="noopener" aria-label="Escribir a Carla por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8.5 19z"/><path d="M9.5 9.5c.3 1.8 2.2 3.8 4.5 4.5l1-1.2 1.8.9c-.3 1-1.3 1.6-2.3 1.4-3-.6-5.6-3.2-6.2-6.2-.2-1 .4-2 1.4-2.3l.9 1.8z" class="fill"/></svg>
+    <span>WhatsApp</span>
+  </a>
+
+  <!-- Visor de fotos ampliadas: <dialog> es nativo de HTML (Esc lo cierra) -->
+  <dialog class="lightbox" id="lightbox" aria-label="Foto ampliada">
+    <form method="dialog">
+      <button class="lightbox-close" aria-label="Cerrar foto ampliada">×</button>
+    </form>
+    <img src="" alt="">
+    <p class="lightbox-caption"></p>
+  </dialog>
+
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/form.js"></script>
 </body>
 </html>
