@@ -60,20 +60,7 @@ async function guardarSolicitud(datos) {
 // cargamos código extra y se ve claramente qué datos salen del navegador.
 // Documentación: https://www.emailjs.com/docs/rest-api/send/
 import { EMAILJS } from './emailjs-config.js';
-
-const ETIQUETAS = {
-  tipo: { cita: 'Cita de fisioterapia', propuesta: 'Propuesta laboral' }
-};
-
-/** "2026-12-20" → "20/12/2026" */
-const fechaLegible = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
-
-/** Enlace de WhatsApp al solicitante. Si es un celular colombiano de 10 dígitos, agrega el 57. */
-function enlaceWhatsApp(telefono) {
-  let digitos = telefono.replace(/\D/g, '');
-  if (digitos.length === 10 && digitos.startsWith('3')) digitos = '57' + digitos;
-  return `https://wa.me/${digitos}`;
-}
+import { ETIQUETAS, fechaLegible, enlaceWhatsApp } from './utils.js';
 
 /**
  * Envía el aviso. Los nombres de template_params deben coincidir con las
@@ -249,7 +236,7 @@ function agregarBotonDocumentos(datos) {
 
   const enlace = document.createElement('a');
   enlace.className = 'btn btn-whatsapp';
-  enlace.href = `https://wa.me/${WHATSAPP_CARLA}?text=${encodeURIComponent(texto)}`;
+  enlace.href = enlaceWhatsApp(WHATSAPP_CARLA, texto);
   enlace.target = '_blank';
   enlace.rel = 'noopener';
   enlace.textContent = 'Enviar documentos por WhatsApp';

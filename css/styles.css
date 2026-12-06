@@ -431,6 +431,7 @@ a:hover { color: var(--teal-darker); }
 .field input[type="text"],
 .field input[type="tel"],
 .field input[type="email"],
+.field input[type="password"],
 .field input[type="date"],
 .field input[type="time"],
 .field select,
@@ -587,6 +588,97 @@ a:hover { color: var(--teal-darker); }
 .site-footer p { margin: 0; }
 .site-footer a { color: #fff; }
 
+/* ---------- 15. Panel privado (admin.html) ---------- */
+.admin-main { padding: 2rem 0 4rem; min-height: calc(100vh - var(--header-h)); }
+.admin-loading, .admin-vacio, .admin-contador { color: var(--text-muted); }
+.admin-contador { font-size: .9rem; margin: 0 0 1rem; }
+
+.admin-user { display: flex; align-items: center; gap: .75rem; }
+.admin-email { display: none; font-size: .85rem; color: var(--text-muted); }
+
+.login-card { max-width: 420px; margin: 1rem auto; background: var(--surface); }
+.link-btn {
+  display: block;
+  margin: 1rem auto 0;
+  padding: .25rem;
+  background: none;
+  border: 0;
+  color: var(--teal-dark);
+  font: inherit;
+  font-size: .9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--teal-darker); }
+
+/* Chips de estado: sirven de resumen y de filtro rápido */
+.resumen { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.5rem; }
+.chip {
+  display: inline-block;
+  padding: .3rem .8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+button.chip { cursor: pointer; font-family: inherit; }
+button.chip[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 0 0 2px currentColor inset; }
+.estado-pendiente  { background: #FFF4D6; color: #7A5300; }
+.estado-confirmada { background: var(--teal-soft); color: var(--teal-darker); }
+.estado-atendida   { background: #E7F4EC; color: #1E5631; }
+.estado-cancelada  { background: #EEF0F1; color: #4A4F52; }
+
+.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.filtros .field:last-child { grid-column: 1 / -1; }   /* el buscador ocupa toda la fila en móvil */
+.filtros .field { margin-bottom: 1rem; }
+.filtros .field input[type="text"], .filtros .field select { background: var(--surface); }
+
+.solicitudes { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.solicitud {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.solicitud-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+.solicitud-nombre { margin: 0; font-size: 1.1rem; font-family: var(--font-title); }
+.solicitud-creada { margin: .15rem 0 0; font-size: .8rem; color: var(--text-muted); }
+.solicitud-badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .4rem; }
+.badge-tipo {
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.badge-tipo.tipo-propuesta { border-color: var(--teal-dark); color: var(--teal-dark); }
+
+.solicitud-datos { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 1rem 0; font-size: .92rem; }
+.solicitud-datos dt { font-weight: 600; color: var(--text-muted); }
+.solicitud-datos dd { margin: 0; word-break: break-word; white-space: pre-line; }
+
+.solicitud-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.estado-control { display: flex; align-items: center; gap: .5rem; margin-right: auto; font-size: .85rem; font-weight: 600; }
+.estado-control select {
+  padding: .4rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+.btn-danger { background: transparent; color: #B3261E; border-color: #B3261E; }
+.btn-danger:hover { background: #B3261E; border-color: #B3261E; color: #fff; }
+
 /* ==========================================================================
    Tablet (≥ 768px)
    ========================================================================== */
@@ -607,6 +699,11 @@ a:hover { color: var(--teal-darker); }
   .whatsapp-float span { display: inline; }
 
   .footer-inner { flex-direction: row; justify-content: space-between; text-align: left; }
+
+  .admin-email { display: inline; }
+  .filtros { grid-template-columns: 1fr 1fr 2fr; }
+  .filtros .field:last-child { grid-column: auto; }
+  .solicitud { padding: 1.5rem; }
 }
 
 /* ==========================================================================
