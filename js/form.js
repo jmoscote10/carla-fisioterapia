@@ -1,6 +1,6 @@
 // form.js — formulario de solicitud (citas y propuestas laborales).
 //
-// Flujo al enviar:  validar → guardar en Firestore → (fase 4) correo EmailJS → mensaje.
+// Flujo al enviar:  validar → guardar en Firestore → correo con EmailJS → mensaje.
 //
 // Importante: la validación del navegador es para AYUDAR a la persona
 // (mensajes claros al instante). NO es seguridad: cualquiera puede saltársela
@@ -53,6 +53,69 @@ async function guardarSolicitud(datos) {
     setTimeout(() => reject(new Error('timeout')), TIMEOUT_MS));
 
   return Promise.race([addDoc(collection(db, 'solicitudes'), documento), tiempoAgotado]);
+}
+
+// ---------- EmailJS: aviso por correo a Carla ----------
+// Usamos la API REST de EmailJS con fetch() en lugar de su librería: así no
+// cargamos código extra y se ve claramente qué datos salen del navegador.
+// Documentación: https://www.emailjs.com/docs/rest-api/send/
+import { EMAILJS } from './emailjs-config.js';
+
+const ETIQUETAS = {
+  tipo: { cita: 'Cita de fisioterapia', propuesta: 'Propuesta laboral' },
+  modalidad: { consultorio: 'Consultorio', domicilio: 'A domicilio' }
+};
+
+/** "2026-12-20" → "20/12/2026" */
+const fechaLegible = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+
+/** Enlace de WhatsApp al solicitante. Si es un celular colombiano de 10 dígitos, agrega el 57. */
+function enlaceWhatsApp(telefono) {
+  let digitos = telefono.replace(/\D/g, '');
+  if (digitos.length === 10 && digitos.startsWith('3')) digitos = '57' + digitos;
+  return `https://wa.me/${digitos}`;
+}
+
+/**
+ * Envía el aviso. Los nombres de template_params deben coincidir con las
+ * variables {{...}} de la plantilla en el panel de EmailJS.
+ */
+async function enviarCorreo(datos) {
+  const template_params = {
+    tipo: ETIQUETAS.tipo[datos.tipo],
+    nombre: datos.nombre,
+    telefono: datos.telefono,
+    correo: datos.correo,
+    servicio: datos.servicio || '—',
+    modalidad: ETIQUETAS.modalidad[datos.modalidad] || '—',
+    fecha: fechaLegible(datos.fecha) || '—',
+    hora: datos.hora,
+    mensaje: datos.mensaje || '(sin mensaje)',
+    whatsapp_link: enlaceWhatsApp(datos.telefono),
+    // Dirección del panel calculada a partir de la página actual
+    // (funciona igual en local y en GitHub Pages).
+    panel_link: new URL('admin.html', location.href).href
+  };
+
+  // AbortController: cancela la petición si tarda más de 10 s.
+  const control = new AbortController();
+  const temporizador = setTimeout(() => control.abort(), 10000);
+  try {
+    const respuesta = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: EMAILJS.serviceId,
+        template_id: EMAILJS.templateId,
+        user_id: EMAILJS.publicKey,
+        template_params
+      }),
+      signal: control.signal
+    });
+    if (!respuesta.ok) throw new Error(`EmailJS ${respuesta.status}: ${await respuesta.text()}`);
+  } finally {
+    clearTimeout(temporizador);
+  }
 }
 
 // ---------- Formulario ----------
@@ -226,8 +289,14 @@ form.addEventListener('submit', async (ev) => {
     const ref = await guardarSolicitud(datos);
     console.info('Solicitud guardada con ID:', ref.id);
 
-    // 2) FASE 4: aquí enviaremos el correo con EmailJS. Si el correo falla,
-    //    la solicitud YA quedó guardada, así que igual mostraremos éxito.
+    // 2) Avisar a Carla por correo. Si esto falla (cuota agotada, sin
+    //    conexión…), la solicitud YA quedó guardada: registramos el error
+    //    en la consola y de todas formas mostramos éxito al visitante.
+    try {
+      await enviarCorreo(datos);
+    } catch (errorCorreo) {
+      console.warn('La solicitud se guardó, pero el correo de aviso falló:', errorCorreo);
+    }
 
     const primerNombre = datos.nombre.split(' ')[0];
     mostrarEstado('ok', datos.tipo === 'cita'
