@@ -37,7 +37,7 @@ async function guardarSolicitud(datos) {
     telefono: datos.telefono,
     correo: datos.correo,
     servicio: datos.servicio,
-    modalidad: datos.modalidad,
+    ubicacion: datos.ubicacion,
     fecha: datos.fecha,
     hora: datos.hora,
     mensaje: datos.mensaje,
@@ -62,8 +62,7 @@ async function guardarSolicitud(datos) {
 import { EMAILJS } from './emailjs-config.js';
 
 const ETIQUETAS = {
-  tipo: { cita: 'Cita de fisioterapia', propuesta: 'Propuesta laboral' },
-  modalidad: { consultorio: 'Consultorio', domicilio: 'A domicilio' }
+  tipo: { cita: 'Cita de fisioterapia', propuesta: 'Propuesta laboral' }
 };
 
 /** "2026-12-20" → "20/12/2026" */
@@ -87,7 +86,10 @@ async function enviarCorreo(datos) {
     telefono: datos.telefono,
     correo: datos.correo,
     servicio: datos.servicio || '—',
-    modalidad: ETIQUETAS.modalidad[datos.modalidad] || '—',
+    ubicacion: datos.ubicacion || '—',
+    // La plantilla de EmailJS muestra "Modalidad: {{modalidad}}". Como Carla
+    // solo atiende a domicilio, ahí enviamos "A domicilio — municipio, barrio".
+    modalidad: datos.ubicacion ? `A domicilio — ${datos.ubicacion}` : '—',
     fecha: fechaLegible(datos.fecha) || '—',
     hora: datos.hora,
     mensaje: datos.mensaje || '(sin mensaje)',
@@ -128,6 +130,7 @@ export const LIMITES = {
   nombre:   { min: 3, max: 80 },
   telefono: { min: 7, max: 15 },   // cantidad de dígitos
   correo:   { max: 120 },
+  ubicacion: { min: 3, max: 100 },
   mensaje:  { min: 10, max: 1000 } // el mínimo aplica solo a propuestas
 };
 
@@ -159,7 +162,7 @@ function leerDatos() {
     telefono: form.telefono.value.trim(),
     correo: form.correo.value.trim().toLowerCase(),
     servicio: cita ? form.servicio.value : '',
-    modalidad: cita ? (form.modalidad.value || '') : '',
+    ubicacion: cita ? form.ubicacion.value.trim().replace(/\s+/g, ' ') : '',
     fecha: cita ? form.fecha.value : '',
     hora: cita ? form.hora.value : '',
     mensaje: form.mensaje.value.trim(),
@@ -189,7 +192,9 @@ export function validar(d) {
 
   if (d.tipo === 'cita') {
     if (!d.servicio) e.servicio = 'Elige el servicio que te interesa.';
-    if (!d.modalidad) e.modalidad = 'Elige consultorio o domicilio.';
+    if (d.ubicacion.length < LIMITES.ubicacion.min || d.ubicacion.length > LIMITES.ubicacion.max) {
+      e.ubicacion = 'Escribe el municipio y el barrio donde será la visita.';
+    }
     if (!d.fecha) e.fecha = 'Elige una fecha.';
     else if (d.fecha < hoyISO()) e.fecha = 'La fecha no puede ser anterior a hoy.';
     if (d.hora && (d.hora < '06:00' || d.hora > '20:00')) e.hora = 'Elige una hora entre 6:00 a. m. y 8:00 p. m.';

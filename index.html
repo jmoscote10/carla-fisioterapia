@@ -64,7 +64,7 @@
           <h1>Carla del Carmen<br>Moscote Carrillo</h1>
           <p class="hero-lead">
             Te acompaño a recuperar tu movimiento y tu calidad de vida con
-            planes de rehabilitación cercanos y personalizados, en consultorio o en tu casa.
+            planes de rehabilitación cercanos y personalizados, en la comodidad de tu casa.
           </p>
           <div class="hero-actions">
             <a class="btn" href="#agendar">Agendar cita</a>
@@ -230,11 +230,11 @@
             <figcaption>Electroterapia y movilización en casa del paciente.</figcaption>
           </figure>
           <figure>
-            <button class="gallery-btn" type="button" aria-label="Ampliar foto: ejercicio con rodillo de espuma">
+            <button class="gallery-btn" type="button" aria-label="Ampliar foto: movilidad y fortalecimiento de miembros inferiores">
               <img src="assets/terapia-2.jpeg" width="1600" height="1200" loading="lazy"
-                   alt="Carla guía a una paciente adulta mayor en un ejercicio con rodillo de espuma en los pies">
+                   alt="Carla guía a una paciente adulta mayor en un ejercicio de movilidad y fortalecimiento de miembros inferiores con rodillo de espuma">
             </button>
-            <figcaption>Ejercicio con rodillo para movilidad de pies y tobillos.</figcaption>
+            <figcaption>Movilidad y fortalecimiento de miembros inferiores.</figcaption>
           </figure>
         </div>
       </div>
@@ -295,14 +295,17 @@
             </div>
           </div>
 
-          <fieldset class="field" data-solo-cita aria-describedby="err-modalidad">
-            <legend>Modalidad *</legend>
-            <div class="choices">
-              <label class="choice"><input type="radio" name="modalidad" value="consultorio"> Consultorio</label>
-              <label class="choice"><input type="radio" name="modalidad" value="domicilio"> A domicilio</label>
-            </div>
-            <p class="field-error" id="err-modalidad"></p>
-          </fieldset>
+          <!-- Carla atiende a domicilio: pedimos solo municipio y barrio (no la
+               dirección exacta). Minimizar datos es un principio de la Ley 1581;
+               la dirección se coordina por WhatsApp al confirmar la cita. -->
+          <div class="field" data-solo-cita>
+            <label for="ubicacion">Municipio y barrio para la visita *</label>
+            <input id="ubicacion" name="ubicacion" type="text" maxlength="100" autocomplete="address-level2"
+                   placeholder="Ej.: Soledad, barrio Villa Estadio" required
+                   aria-describedby="ayuda-ubicacion err-ubicacion">
+            <p class="field-help" id="ayuda-ubicacion">La atención es a domicilio. La dirección exacta la coordinamos al confirmar tu cita.</p>
+            <p class="field-error" id="err-ubicacion"></p>
+          </div>
 
           <div class="form-grid" data-solo-cita>
             <div class="field">

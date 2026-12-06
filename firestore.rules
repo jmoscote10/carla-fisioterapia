@@ -30,7 +30,7 @@ service cloud.firestore {
     // Valida una solicitud NUEVA enviada desde el formulario público.
     // Repite los límites de js/form.js (LIMITES), pero aquí no se pueden saltar.
     function solicitudValida(d) {
-      let campos = ['tipo', 'nombre', 'telefono', 'correo', 'servicio', 'modalidad',
+      let campos = ['tipo', 'nombre', 'telefono', 'correo', 'servicio', 'ubicacion',
                     'fecha', 'hora', 'mensaje', 'aceptaTratamiento', 'politicaVersion',
                     'estado', 'creadoEn'];
       return d.keys().hasAll(campos) && d.keys().hasOnly(campos)   // ni más ni menos campos
@@ -42,7 +42,7 @@ service cloud.firestore {
           && d.servicio in ['', 'Rehabilitación física', 'Fisioterapia deportiva',
                             'Atención domiciliaria', 'Planes de ejercicio personalizados',
                             'Promoción y prevención', 'Otro / no estoy seguro']
-          && d.modalidad in ['', 'consultorio', 'domicilio']
+          && texto(d.ubicacion, 0, 100)                  // municipio y barrio de la visita
           && (d.fecha == '' || d.fecha.matches('^\\d{4}-\\d{2}-\\d{2}$'))
           && (d.hora == '' || d.hora.matches('^\\d{2}:\\d{2}$'))
           && texto(d.mensaje, 0, 1000)
@@ -50,9 +50,9 @@ service cloud.firestore {
           && texto(d.politicaVersion, 1, 20)
           && d.estado == 'pendiente'                     // nadie puede crearla ya "confirmada"
           && d.creadoEn == request.time                  // la fecha la pone el servidor, no el visitante
-          // Una cita necesita servicio, modalidad y fecha; una propuesta, un mensaje.
+          // Una cita necesita servicio, ubicación y fecha; una propuesta, un mensaje.
           && (d.tipo == 'cita'
-                ? (d.servicio != '' && d.modalidad != '' && d.fecha != '')
+                ? (d.servicio != '' && d.ubicacion.size() >= 3 && d.fecha != '')
                 : d.mensaje.size() >= 10);
     }
 
